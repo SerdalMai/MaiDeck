@@ -1,0 +1,26 @@
+name: MAİ DECK iPhone paketi
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - name: iPhone kaynak dosyalarını al
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: iPhone IPA oluştur
+        run: bash scripts/build-ios.sh
+      - name: IPA dosyasını kaydet
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: MAI-DECK-iPhone
+          path: dist/MAI-DECK-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#131418">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MAİ DECK">
+  <title>MAİ DECK</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="stylesheet" href="/deck.css">
+  <script src="/deck.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <div class="brand" aria-hidden="true">M</div>
+      <h1>MAİ DECK</h1>
+      <span id="connection" class="connection" role="status">Bağlanıyor</span>
+      <button id="android-update" class="update-button" type="button" title="Güncellemeleri denetle"
+              aria-label="Güncellemeleri denetle" hidden>
+        <span aria-hidden="true">↑</span><span class="update-label" aria-hidden="true">Güncelle</span>
+      </button>
+    </header>
+
+    <section id="connect" class="callout" hidden>
+      <h2 id="connect-title">Telefonu bağla</h2>
+      <p id="connect-message">Windows’ta MAİ DECK’i aç ve kamerayla ekrandaki QR kodunu tara.</p>
+      <form id="manual-pair">
+        <label for="pair-pin">Windows ekranındaki kodla bağlan</label>
+        <div class="pair-row">
+          <input id="pair-pin" maxlength="9" placeholder="ABCD-1234" autocomplete="one-time-code"
+                 autocapitalize="characters" spellcheck="false" required>
+          <button type="submit" id="pair-submit" class="secondary">Bağlan</button>
+        </div>
+        <p id="pair-error" class="error" role="status" hidden></p>
+      </form>
+      <button type="button" id="reconnect" class="secondary retry">Yeniden dene</button>
+    </section>
+
+    <div id="controls" class="dashboard" hidden>
+      <div class="deck-toolbar">
+        <div class="deck-profiles" role="group" aria-label="Deck profili">
+          <button type="button" class="secondary" data-profile="broadcast" aria-pressed="true">Yayın</button>
+          <button type="button" class="secondary" data-profile="gaming" aria-pressed="false">Oyun</button>
+        </div>
+        <div class="deck-tools">
+          <button type="button" class="secondary" id="open-windows">Açık pencereler</button>
+          <button type="button" class="secondary" id="open-backup">Yedek</button>
+        </div>
+      </div>
+      <section class="surface studio" aria-labelledby="studio-heading">
+        <div class="section-head">
+          <h2 id="studio-heading">OBS Yayın Masası</h2>
+          <button type="button" class="secondary" data-open-app="obs">OBS’yi aç</button>
+        </div>
+        <div class="studio-state">
+          <span class="studio-status" id="studio-status">OBS bekleniyor</span>
+          <span id="studio-scene"></span>
+          <button type="button" id="obs-refresh" class="secondary compact">Yenile</button>
+        </div>
+        <div class="viewer-strip" aria-label="Yayın izleyicileri">
+          <div class="viewer-pill"><span>YouTube</span><strong id="youtube-viewers">—</strong><small id="youtube-live">Veri bekleniyor</small></div>
+          <div class="viewer-pill"><span>Kick</span><strong id="kick-viewers">—</strong><small id="kick-live">Veri bekleniyor</small></div>
+          <button type="button" class="secondary compact" data-open-app="youtube-studio">YouTube Studio</button>
+        </div>
+        <div class="scene-grid" aria-label="Sahneler">
+          <button type="button" class="deck-key scene-key" data-obs="starting" disabled><i aria-hidden="true">◷</i>Yayın Başlıyor</button>
+          <button type="button" class="deck-key scene-key" data-obs="live" disabled><i aria-hidden="true">▣</i>Canlı Sahne</button>
+          <button type="button" class="deck-key scene-key amber" data-obs="break" disabled><i aria-hidden="true">Ⅱ</i>Kısa Mola</button>
+          <button type="button" class="deck-key scene-key" data-obs="ending" disabled><i aria-hidden="true">◼</i>Yayın Bitti</button>
+        </div>
+        <div class="studio-actions">
+          <button type="button" class="deck-key live-key" data-obs="start" disabled>Yayını başlat</button>
+          <button type="button" class="deck-key stop-key" data-obs="stop" disabled>Yayını durdur</button>
+          <button type="button" class="deck-key" data-obs="mic" aria-pressed="false" disabled>Mikrofon</button>
+          <button type="button" class="deck-key" data-obs="camera" aria-pressed="false" disabled>Kamera</button>
+        </div>
+        <button type="button" class="secondary prepare-broadcast" data-workflow="prepare-broadcast">Yayına Hazırlan</button>
+        <p id="obs-notice" class="panel-note" role="status" hidden></p>
+      </section>
+
+      <section class="surface media" aria-labelledby="media-heading">
+        <div class="section-head">
+          <h2 id="media-heading">Müzik ve Ses</h2>
+          <button type="button" class="secondary" id="open-mixer">Ses mikseri</button>
+        </div>
+        <div class="music-apps">
+          <button type="button" class="deck-key music-key spotify-key" data-open-app="spotify"><i aria-hidden="true">≋</i>Spotify</button>
+          <button type="button" class="deck-key music-key youtube-key" id="youtube-music"><i aria-hidden="true">▶</i>YouTube Music</button>
+        </div>
+        <div class="now-playing" role="status">
+          <span class="track-cover">
+            <span id="track-note" aria-hidden="true">♫</span>
+            <img id="track-art" alt="" width="32" height="32" hidden>
+          </span>
+          <div class="track-text">
+            <strong id="track-title">Şu an çalan parça yok</strong>
+            <small id="track-source" hidden></small>
+          </div>
+        </div>
+        <div class="transport">
+          <button type="button" data-media="previous" aria-label="Önceki parça"><span aria-hidden="true">⏮︎</span></button>
+          <button type="button" data-media="play" class="play" aria-label="Oynat veya duraklat"><span aria-hidden="true">⏯︎</span></button>
+          <button type="button" data-media="next" aria-label="Sonraki parça"><span aria-hidden="true">⏭︎</span></button>
+          <button type="button" data-media="stop" aria-label="Müziği durdur"><span aria-hidden="true">■</span></button>
+        </div>
+        <div class="volume">
+          <button type="button" data-media="quieter" aria-label="Sesi azalt">Ses −</button>
+          <button type="button" data-media="mute">Sessiz</button>
+          <button type="button" data-media="louder" aria-label="Sesi artır">Ses +</button>
+        </div>
+      </section>
+
+      <section class="surface telemetry" aria-labelledby="telemetry-heading">
+        <div class="section-head">
+          <h2 id="telemetry-heading">PC Donanımı</h2>
+          <small id="performance-mode" class="hardware-mode" title="Game Garaj performans modu" hidden></small>
+        </div>
+        <div id="performance-controls" class="performance-controls" role="group" aria-label="PC performans modu" hidden>
+          <button type="button" class="deck-key" data-performance-mode="office" aria-pressed="false">Ofis</button>
+          <button type="button" class="deck-key" data-performance-mode="balanced" aria-pressed="false">Dengeli</button>
+          <button type="button" class="deck-key" data-performance-mode="turbo" aria-pressed="false">Turbo</button>
+        </div>
+        <dl class="hardware-grid">
+          <div><dt>İşlemci</dt><dd id="cpu-thermal">—</dd><small id="cpu-load"></small></div>
+          <div><dt>Ekran kartı</dt><dd id="gpu-thermal">—</dd><small id="gpu-name"></small><small id="gpu-load"></small></div>
+          <div><dt>Fan hızları</dt><dd id="fan-speeds">—</dd><small id="fan-note"></small></div>
+          <div><dt>Bellek</dt><dd id="ram-use">—</dd></div>
+        </dl>
+        <div class="heart-panel" id="bluetooth-heart-panel">
+          <div class="heart-display">
+            <strong>Apple Watch nabzı</strong>
+            <span id="heart-bpm"></span>
+            <button type="button" id="heart-action" class="secondary">Bağla</button>
+          </div>
+          <small id="heart-status" role="status" hidden></small>
+          <div class="heart-devices" id="heart-devices" hidden>
+            <select id="heart-device" aria-label="Bluetooth nabız cihazı"></select>
+            <button type="button" id="heart-connect" class="secondary">Seç</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="surface games" aria-labelledby="games-heading">
+        <div class="section-head">
+          <h2 id="games-heading">Oyunlar</h2>
+          <button type="button" id="game-all" class="secondary" hidden>Tümü</button>
+        </div>
+        <div class="game-workflows" aria-label="PUBG hazırlığı">
+          <button type="button" class="secondary" data-workflow="prepare-pubg">PUBG’ye Hazırlan</button>
+          <button type="button" class="secondary" data-workflow="finish-game">Oyunu Bitir</button>
+        </div>
+        <div class="game-grid" id="games"></div>
+        <p id="games-notice" class="panel-note" role="status" hidden>Oyunlar yükleniyor.</p>
+      </section>
+
+      <section class="surface shortcuts" aria-labelledby="shortcut-heading">
+        <div class="section-head">
+          <h2 id="shortcut-heading">Kısayollar</h2>
+          <button type="button" id="edit" class="secondary" aria-pressed="false">Düzenle</button>
+        </div>
+        <p class="edit-hint" id="edit-hint" hidden>Yerini değiştirmek için tuşu sürükle. Uygulamayı veya simgeyi değiştirmek için tuşa dokun.</p>
+        <div class="grid" id="slots"></div>
+      </section>
+
+      <section class="surface tools" aria-labelledby="tools-heading">
+        <div class="section-head"><h2 id="tools-heading">Hızlı Araçlar</h2></div>
+        <div class="utility-grid">
+          <button type="button" class="deck-key" data-obs="record" aria-pressed="false" disabled>OBS kaydı</button>
+          <button type="button" class="deck-key" data-obs="replay" disabled>Kesit kaydet</button>
+          <button type="button" class="deck-key" data-tool="screenshot">Ekran görüntüsü</button>
+          <button type="button" class="deck-key" data-tool="gamebar">Xbox Game Bar</button>
+          <button type="button" class="deck-key" id="open-theme" aria-haspopup="dialog">Tema</button>
+          <div class="pulsoid-panel" id="pulsoid-panel" hidden>
+            <button type="button" class="deck-key" id="pulse-size" aria-controls="pulsoid-view" aria-expanded="false">
+              <span aria-hidden="true">♥</span> Nabız
+            </button>
+            <div class="pulsoid-view" id="pulsoid-view">
+              <iframe id="pulsoid-widget" title="Pulsoid nabız göstergesi" width="240" height="82" tabindex="-1"
+                      referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin"></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+      <button type="button" id="home-help" class="secondary home-help" hidden>Ana ekrana ekle</button>
+    </div>
+  </main>
+
+  <dialog id="theme-picker" aria-labelledby="theme-title">
+    <form method="dialog">
+      <div class="section-head">
+        <h2 id="theme-title">Tema</h2>
+        <button type="submit" class="close" aria-label="Kapat">×</button>
+      </div>
+      <div class="theme-options">
+        <button type="button" class="deck-key" data-theme-choice="original" aria-pressed="true"><span></span>Koyu</button>
+        <button type="button" class="deck-key" data-theme-choice="violet" aria-pressed="false"><span></span>Gece Moru</button>
+        <button type="button" class="deck-key" data-theme-choice="ocean" aria-pressed="false"><span></span>Okyanus</button>
+        <button type="button" class="deck-key" data-theme-choice="custom" aria-pressed="false"><span></span>Özel</button>
+      </div>
+      <div class="custom-theme-colors" id="custom-theme-colors" hidden>
+        <label for="theme-background">Arka plan <input type="color" id="theme-background" value="#131418"></label>
+        <label for="theme-buttons">Tuşlar <input type="color" id="theme-buttons" value="#252830"></label>
+        <div class="theme-photo-controls">
+          <label class="secondary file-pick">Arka plan fotoğrafı seç
+            <input type="file" id="theme-photo" accept="image/*">
+          </label>
+          <button type="button" id="remove-theme-photo" class="secondary" hidden>Kaldır</button>
+        </div>
+        <p id="theme-photo-status" role="status" hidden></p>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="assign" aria-labelledby="assign-title">
+    <form method="dialog" id="assign-form">
+      <div class="section-head">
+        <h2 id="assign-title">Tuşu düzenle</h2>
+        <button type="button" id="close-editor" class="close" aria-label="Kapat">×</button>
+      </div>
+      <div class="editor-tabs" role="group" aria-label="Tuş ayarları">
+        <button type="button" id="show-apps" class="secondary" aria-pressed="true">Uygulama</button>
+        <button type="button" id="show-icons" class="secondary" aria-pressed="false">Simge</button>
+      </div>
+      <div id="apps-pane">
+        <label for="app-search">Uygulama ara</label>
+        <input type="search" id="app-search" placeholder="Örn. Chrome" autocomplete="off" spellcheck="false">
+        <div class="app-list" id="app-list" role="group" aria-label="Windows uygulamaları"></div>
+        <button type="button" id="clear-slot" class="secondary clear">Uygulamayı kaldır</button>
+      </div>
+      <div id="icons-pane" hidden>
+        <div class="icon-choices" id="icon-choices" role="group" aria-label="Hazır simgeler"></div>
+        <label class="secondary file-pick">Fotoğraflardan seç
+          <input type="file" id="icon-file" accept="image/*" aria-label="Fotoğraflardan simge seç">
+        </label>
+        <button type="button" id="reset-icon" class="secondary clear">Varsayılan simge</button>
+      </div>
+      <p id="assignment-error" class="error" hidden></p>
+    </form>
+  </dialog>
+
+  <dialog id="game-picker" aria-labelledby="game-picker-title">
+    <form method="dialog">
+      <div class="section-head">
+        <h2 id="game-picker-title">Oyunlar</h2>
+        <button type="submit" class="close" aria-label="Kapat">×</button>
+      </div>
+      <label for="game-search">Oyun ara</label>
+      <input type="search" id="game-search" placeholder="Örn. Football Manager" autocomplete="off">
+      <div class="app-list" id="game-list"></div>
+    </form>
+  </dialog>
+
+  <dialog id="home-guide" aria-labelledby="home-title">
+    <form method="dialog">
+      <div class="section-head">
+        <h2 id="home-title">Ana ekrana ekle</h2>
+        <button type="submit" class="close" aria-label="Kapat">×</button>
+      </div>
+      <p><strong>iPhone</strong> Safari’de Paylaş menüsünü aç ve Ana Ekrana Ekle’yi seç. Görünüyorsa Web Uygulaması Olarak Aç’ı etkin bırak.</p>
+      <p><strong>Android</strong> Chrome’da ⋮ menüsünden Ana ekrana ekle veya Yükle ve kısayol oluştur’u seç. Ardından Kısayol oluştur’a dokun.</p>
+    </form>
+  </dialog>
+
+  <dialog id="desktop-panel" aria-labelledby="desktop-panel-title">
+    <div class="section-head">
+      <h2 id="desktop-panel-title"></h2>
+      <button type="button" class="secondary compact" id="desktop-refresh">Yenile</button>
+      <form method="dialog"><button type="submit" class="close" aria-label="Kapat">×</button></form>
+    </div>
+    <p id="desktop-notice" class="panel-note" role="status" hidden></p>
+    <div class="desktop-rows" id="desktop-rows"></div>
+  </dialog>
+
+  <dialog id="shortcut-close-panel" aria-labelledby="shortcut-close-title">
+    <div class="section-head">
+      <h2 id="shortcut-close-title">Kapatılacak pencere</h2>
+      <form method="dialog"><button type="submit" class="close" aria-label="İptal">×</button></form>
+    </div>
+    <div class="desktop-rows" id="shortcut-close-rows"></div>
+  </dialog>
+
+  <dialog id="layout-backup-panel" aria-labelledby="backup-heading">
+    <div class="section-head">
+      <h2 id="backup-heading">Düzen yedeği</h2>
+      <form method="dialog"><button type="submit" class="close" aria-label="Kapat">×</button></form>
+    </div>
+    <p>Yayın ve Oyun düzenleri, özel simgeler ve alt dock sırası PC’de Belgeler klasörüne kaydedilir.</p>
+    <div class="backup-actions">
+      <button type="button" class="secondary" data-backup="save">Yedekle</button>
+      <button type="button" class="secondary" data-backup="restore">Yedeği geri yükle</button>
+    </div>
+    <p id="backup-error" class="error" role="status" hidden></p>
+  </dialog>
+
+  <p id="toast" class="toast" role="status" hidden></p>
+</body>
+</html>

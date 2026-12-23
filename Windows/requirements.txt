@@ -1,0 +1,11 @@
+qrcode==8.2
+websocket-client==1.9.0
+zeroconf==0.154.1
+pycaw==20260927
+winrt-Windows.Foundation==3.2.1
+winrt-Windows.Foundation.Collections==3.2.1
+winrt-Windows.Media.Control==3.2.1
+winrt-Windows.Storage.Streams==3.2.1
+bleak==1.1.1
+psutil==7.2.2
+comtypes==1.5.0

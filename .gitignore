@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+build/
+dist/
+*.apk
+*.exe
+*.keystore
+*.p12
+*.jks
+*.env
+signing/
+password.txt
+devices.json
+layout.json
+*.log
