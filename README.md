@@ -2,7 +2,7 @@
 
 Telefonunu veya tabletini Windows bilgisayarının yayın kumandasına dönüştür. Aynı yerel ağda QR kodunu tara, tarayıcından OBS sahnelerini değiştir, müziği yönet veya kendi uygulamalarını aç.
 
-**[Windows x64 paketini indir](https://github.com/SerdalMai/MaiDeck/releases/latest/download/MaiDeck-Windows.zip)** · [Kurulum rehberi (PDF)](https://github.com/SerdalMai/MaiDeck/releases/latest/download/MaiDeck-Kurulum.pdf) · [Tüm sürümler](https://github.com/SerdalMai/MaiDeck/releases)
+**[Windows x64 paketini indir](https://github.com/SerdalMai/MaiDeck/releases/latest/download/MaiDeck-Windows.zip)** · [Tüm sürümler](https://github.com/SerdalMai/MaiDeck/releases)
 
 ## İlk bağlantı
 

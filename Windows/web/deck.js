@@ -45,6 +45,8 @@ let drag;
 let ignoreClickUntil = 0;
 let obsState;
 let obsPending = false;
+let obsPolling = false;
+let obsTicket = 0;
 let games = [];
 let connectionMode = "waiting";
 let checking = false;
@@ -870,16 +872,24 @@ function setStudio(data) {
 }
 
 async function refreshStudio(action) {
-  if (obsPending) return;
-  obsPending = true;
-  setStudio(obsState);
+  // A background refresh never locks the buttons; a command replaces a refresh in flight.
+  if (obsPending || (!action && obsPolling)) return;
+  const ticket = ++obsTicket;
+  obsPolling = !action;
+  if (action) {
+    obsPending = true;
+    setStudio(obsState);
+  }
   let followUp = false;
   try {
-    obsState = await request("/api/obs", action ? { action } : undefined);
+    const data = await request("/api/obs", action ? { action } : undefined);
+    if (ticket !== obsTicket) return;
+    obsState = data;
     obsNotice.hidden = true;
     if (obsState.message) notify(obsState.message);
     followUp = ["start", "stop", "record"].includes(action);
   } catch (error) {
+    if (ticket !== obsTicket) return;
     if (error.status === 401) connectionNeeded(error.message);
     else {
       if (!action) obsState = null;
@@ -887,9 +897,11 @@ async function refreshStudio(action) {
       obsNotice.hidden = false;
     }
   } finally {
-    obsPending = false;
-    setStudio(obsState);
-    if (action === "start" || action === "stop") refreshMetrics();
+    if (ticket === obsTicket) {
+      obsPending = obsPolling = false;
+      setStudio(obsState);
+      if (action === "start" || action === "stop") refreshMetrics();
+    }
   }
   if (followUp) setTimeout(() => {
     if (!controls.hidden) refreshStudio();
