@@ -308,89 +308,22 @@ dialog .file-pick:focus-within { outline: 2px solid var(--amber); outline-offset
 #home-guide p:last-child { margin-bottom: 0; }
 .toast { position: fixed; left: 50%; bottom: max(15px, env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: calc(100% - 32px); padding: 9px 14px; border: 1px solid var(--edge); border-radius: 10px; background: #292c33; color: var(--text); text-align: center; font-size: 13px; box-shadow: 0 6px 22px #0008; }
 
-@media (min-width: 540px) {
-  main { padding: 17px 21px 23px; }
-  .grid { gap: 12px; }
-  .slot { min-height: 87px; }
-  .scene-grid, .studio-actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .game-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .hardware-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Keep tap targets at their natural size and let the page scroll. */
+main { padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+.dashboard { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.surface { padding: 10px; }
+.section-head { gap: 6px; }
+.scene-grid { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); max-height: 220px; overflow-y: auto; }
+.scene-key { min-width: 0; min-height: 48px; overflow-wrap: anywhere; white-space: normal; }
+.scene-key.selected { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
+@media (min-width: 600px) {
+  .dashboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (min-width: 780px) {
-  .dashboard { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 13px; }
-  .studio { grid-column: span 7; }
-  .media { grid-column: span 5; }
-  .telemetry { grid-column: 1 / -1; }
-  .games { grid-column: span 5; }
-  .shortcuts { grid-column: span 5; }
-  .tools { grid-column: span 2; }
-  .tools .utility-grid { grid-template-columns: 1fr; }
-  .tools .deck-key { min-height: 41px; }
-  .dashboard.gaming .games, .dashboard.gaming .telemetry { grid-column: span 7; }
-  .dashboard.gaming .tools { grid-column: span 5; }
-  .dashboard.gaming .tools .utility-grid { grid-template-columns: 1fr 1fr; }
-  .home-help { grid-column: 1 / -1; }
-  .grid { gap: 7px; }
-  .slot { min-height: 79px; gap: 5px; }
-  .slot .name { font-size: 11px; }
-  .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .game-grid button { min-height: 51px; }
+@media (min-width: 1050px) {
+  .dashboard { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (min-width: 1120px) {
-  main { padding: 19px 25px 28px; }
-  .dashboard { gap: 15px; }
-  .surface { padding: 17px; }
-  .scene-key { min-height: 91px; }
-  .slot { min-height: 91px; }
-  .game-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .game-grid button { min-height: 75px; }
-}
-
-@media (min-width: 360px) {
-  .tablet-fit body { overflow: hidden; }
-  .tablet-fit main { padding: max(8px, env(safe-area-inset-top)) 12px max(8px, env(safe-area-inset-bottom)); transform: scale(var(--dashboard-scale, 1)); transform-origin: top center; }
-  .tablet-fit .masthead { min-height: 34px; margin-bottom: 7px; }
-  .tablet-fit .dashboard { gap: 7px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tablet-fit .surface { padding: 8px; border-radius: 12px; }
-  .tablet-fit .section-head { gap: 6px; margin-bottom: 6px; }
-  .tablet-fit h2 { font-size: 14px; }
-  .tablet-fit .deck-toolbar button, .tablet-fit .secondary { min-height: 34px; padding-inline: 8px; }
-  .tablet-fit .deck-key { min-height: 35px; }
-  .tablet-fit .scene-grid, .tablet-fit .studio-actions, .tablet-fit .game-grid, .tablet-fit .grid,
-  .tablet-fit .music-apps, .tablet-fit .hardware-grid, .tablet-fit .utility-grid { gap: 5px; }
-  .tablet-fit .scene-key { min-height: 44px; gap: 2px; padding: 3px 4px; font-size: 11px; }
-  .tablet-fit .scene-key i { font-size: 16px; }
-  .tablet-fit .studio-state, .tablet-fit .viewer-strip { margin-bottom: 5px; }
-  .tablet-fit .studio-actions { margin-top: 5px; }
-  .tablet-fit .studio-actions .deck-key, .tablet-fit .transport button, .tablet-fit .volume button { min-height: 34px; }
-  .tablet-fit .music-apps { margin: 0 0 6px; }
-  .tablet-fit .now-playing { min-height: 34px; margin-bottom: 5px; padding-block: 3px; }
-  .tablet-fit .track-cover { width: 28px; height: 28px; }
-  .tablet-fit .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tablet-fit .game-grid button { min-height: 37px; }
-  .tablet-fit .game-name { font-size: 11px; }
-  .tablet-fit .slot { min-height: 48px; gap: 2px; padding: 3px; }
-  .tablet-fit .slot .icon, .tablet-fit .game-grid .icon { width: 22px; height: 22px; font-size: 14px; }
-  .tablet-fit .slot .name { font-size: 10px; }
-  .tablet-fit .shortcut-close { width: 23px; height: 23px; top: 1px; right: 1px; }
-  .tablet-fit .performance-controls { gap: 4px; margin-bottom: 5px; }
-  .tablet-fit .hardware-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tablet-fit .hardware-grid > div { padding: 4px 6px; }
-  .tablet-fit .hardware-grid dd { font-size: 15px; margin: 1px 0; }
-  .tablet-fit .home-help { grid-column: 1 / -1; }
-}
-
-@media (min-width: 780px) and (orientation: landscape) {
-  .tablet-fit .dashboard { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  .tablet-fit .dashboard .studio { grid-column: span 6; }
-  .tablet-fit .dashboard .media, .tablet-fit .dashboard .tools { grid-column: span 3; }
-  .tablet-fit .dashboard .telemetry, .tablet-fit .dashboard .games, .tablet-fit .dashboard .shortcuts { grid-column: span 4; }
-  .tablet-fit .dashboard.gaming .games, .tablet-fit .dashboard.gaming .studio { grid-column: span 5; }
-  .tablet-fit .dashboard.gaming .shortcuts { grid-column: span 4; }
-  .tablet-fit .dashboard.gaming .media { grid-column: span 3; }
-  .tablet-fit .tools .utility-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (min-width: 780px) and (orientation: portrait) {
-  .tablet-fit .dashboard > .surface { grid-column: span 1; }
+@media (max-height: 500px) {
+  .masthead { min-height: 34px; margin-bottom: 6px; }
+  .slot { min-height: 60px; }
+  .scene-grid { max-height: 160px; }
 }

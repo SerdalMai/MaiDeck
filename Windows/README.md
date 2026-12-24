@@ -21,7 +21,7 @@ MAİ DECK, iPhone veya Android tarayıcısından Windows’u kontrol etmek için
 - **Açık pencereler** listesindeki **Kapat** düğmesi seçili pencereye Windows’un normal kapatma isteğini gönderir. Uygulama kaydetme onayı isterse PC’deki pencere bunu gösterir.
 - Bir **Kısayollar** tuşunun Windows’ta eşleşen açık penceresi varsa tuş yeşile döner. Köşedeki **×** tek pencereyi kapatır veya birden fazla açık pencere varsa seçim sunar. Web adresleri tarayıcı sekmesiyle birlikte açılır ve tarayıcı penceresi kapatma düğmesi göstermez.
 - Tablet ana paneli kullanılabilir ekran yüksekliğine göre küçülür. Oyun arama, düzenleme ve pencere listeleri ayrı panellerde açılır.
-- **Yayın Başlıyor**, **Canlı Sahne**, **Kısa Mola** ve **Yayın Bitti** tuşları OBS’nin etkin koleksiyonundaki program sahnesini değiştirir. **Yayın Bitti** yayın çıkışını açık bırakır. Yayını kapatmak için **Yayını durdur** tuşunu kullan.
+- OBS bağlandığında etkin koleksiyondaki tüm sahneler kendi adlarıyla görünür. Panel açıkken liste 5 saniyede bir güncellenir. Vurgulanan sahne program çıkışıdır. Bir sahneye dokunmak doğrudan program çıkışını değiştirir. Yayını kapatmak için **Yayını durdur** tuşunu kullan.
 - **Mikrofon** ve **Kamera**, OBS’de mikrofonu susturur veya canlı sahnedeki kamera görüntüsünü gizler. **OBS kaydı** kayıt başlatır veya durdurur. **Kesit kaydet** için OBS’de Tekrar Arabelleği açık olmalı.
 - OBS açık olmalı. WebSocket’te kimlik doğrulama ve parola etkin kalmalı. MAİ DECK Windows üzerinden yerel OBS’ye erişir.
 - **Spotify** ve **YouTube Music** Windows’ta açılır. Medya düğmeleri etkin Windows oynatıcısını kontrol eder.

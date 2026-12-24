@@ -12,7 +12,6 @@ const backupPanel = $("#layout-backup-panel");
 const desktopRows = $("#desktop-rows");
 const desktopNotice = $("#desktop-notice");
 const slotView = $("#slots");
-const main = $("main");
 const shortcutClosePanel = $("#shortcut-close-panel");
 const edit = $("#edit");
 const editor = $("#assign");
@@ -46,7 +45,6 @@ let drag;
 let ignoreClickUntil = 0;
 let obsState;
 let obsPending = false;
-let studioWatchUntil = 0;
 let games = [];
 let connectionMode = "waiting";
 let checking = false;
@@ -59,7 +57,6 @@ let desktopMode;
 let desktopPending = false;
 let shortcutActivity = {};
 let activityVersion = 0;
-let dashboardFrame;
 let performancePending = false;
 let performanceRevision = 0;
 let heartRevision = 0;
@@ -321,7 +318,6 @@ function connectionNeeded(message, waiting = false) {
   if (shortcutClosePanel.open) shortcutClosePanel.close();
   controls.hidden = true;
   showPulsoid(false);
-  fitDashboard();
   clearTimeout(metricsTimer);
   $("#android-update").hidden = true;
   connect.hidden = false;
@@ -352,7 +348,6 @@ function connected(value) {
   showPulsoid(Boolean(deck.pulsoid));
   if (androidVersion) $("#android-update").hidden = false;
   renderSlots();
-  fitDashboard();
   refreshStudio();
   loadGames();
   refreshUpdate();
@@ -489,7 +484,7 @@ async function checkConnection() {
       const result = await request("/api/session", undefined, 4500);
       if (result.paired !== true) throw new Error("Kayıtlı bilgisayara ulaşılamıyor.");
       refreshUpdate();
-      if (obsState?.live || obsState?.reconnecting || Date.now() < studioWatchUntil) refreshStudio();
+      if (!obsState) refreshStudio();
       scheduleConnection(15000);
     } else {
       await loadDeck();
@@ -659,18 +654,6 @@ async function closeShortcutWindow(slot, revision, window) {
   setTimeout(refreshShortcutActivity, 350);
 }
 
-function fitDashboard() {
-  if (dashboardFrame) cancelAnimationFrame(dashboardFrame);
-  dashboardFrame = requestAnimationFrame(() => {
-    const tablet = !controls.hidden && matchMedia("(min-width: 360px)").matches;
-    document.documentElement.classList.toggle("tablet-fit", tablet);
-    const scale = tablet ? Math.min(1, (window.innerHeight - 1) / main.offsetHeight) : 1;
-    main.style.setProperty("--dashboard-scale", String(scale));
-  });
-}
-
-new ResizeObserver(fitDashboard).observe(main);
-window.addEventListener("resize", fitDashboard);
 
 function renderDesktop(data) {
   const audio = desktopMode === "audio";
@@ -835,19 +818,44 @@ function notify(message) {
   toastTimer = setTimeout(() => { toast.hidden = true; }, 2400);
 }
 
+const sceneGrid = $(".scene-grid");
+let renderedScenes = [];
+function renderScenes(data) {
+  const names = data?.sceneList || [];
+  if (names.length !== renderedScenes.length || names.some((name, i) => name !== renderedScenes[i])) {
+    renderedScenes = names;
+    sceneGrid.replaceChildren(...names.map(name => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "deck-key scene-key";
+      button.textContent = name;
+      button.addEventListener("click", () => refreshStudio("scene:" + name));
+      return button;
+    }));
+  }
+  for (const button of sceneGrid.children) {
+    const selected = button.textContent === data.scene;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+    button.disabled = obsPending;
+  }
+}
+
+setInterval(() => {
+  if (!document.hidden && !controls.hidden && obsState) refreshStudio();
+}, 5000);
+
 function setStudio(data) {
+  renderScenes(data);
   obsState = data;
   studioStatus.className = "studio-status" + (data?.live ? " live" : data ? " ready" : "");
   studioStatus.textContent = data?.reconnecting ? "OBS bağlanıyor" : data?.live ? "OBS gönderiyor" : data ? "OBS yayını kapalı" : "OBS bağlı değil";
   studioScene.textContent = data?.scene || "";
   for (const button of obsButtons) {
     const action = button.dataset.obs;
-    const scene = data?.scenes[action];
     const active = data?.live || data?.reconnecting;
-    const available = data && (!Object.prototype.hasOwnProperty.call(data.scenes, action) || scene);
-    button.disabled = !available || obsPending || (action === "start" && active) || (action === "stop" && !active)
+    button.disabled = !data || obsPending || (action === "start" && active) || (action === "stop" && !active)
       || (action === "mic" && data.micMuted === null) || (action === "camera" && data.cameraOn === null);
-    button.classList.toggle("selected", Boolean(scene && data.scene === scene));
     if (action === "mic") {
       button.setAttribute("aria-pressed", String(data?.micMuted === false));
       button.textContent = data?.micMuted === true ? "Mikrofon kapalı" : data?.micMuted === false ? "Mikrofon açık" : "Mikrofon";
@@ -868,8 +876,6 @@ async function refreshStudio(action) {
   let followUp = false;
   try {
     obsState = await request("/api/obs", action ? { action } : undefined);
-    if (action === "start") studioWatchUntil = Date.now() + 90000;
-    if (action === "stop") studioWatchUntil = 0;
     obsNotice.hidden = true;
     if (obsState.message) notify(obsState.message);
     followUp = ["start", "stop", "record"].includes(action);

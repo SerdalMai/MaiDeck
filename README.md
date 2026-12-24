@@ -13,7 +13,7 @@ Telefonunu veya tabletini Windows bilgisayarının yayın kumandasına dönüşt
 
 ## Uyumluluk
 
-Masaüstü uygulaması Windows x64 içindir. OBS kontrolleri için OBS WebSocket ve uygun sahne adları gerekir. Oyun listesi YASB GameDock verisini kullanır. Kendi oyununu normal kısayol olarak da ekleyebilirsin. Donanım sensörleri ve Game Garaj özellikleri her bilgisayarda mevcut olmayabilir. Ayrıntılar için [Windows kılavuzuna](Windows/README.md) bak.
+Masaüstü uygulaması Windows x64 içindir. OBS kontrolleri için OBS WebSocket gerekir. Etkin koleksiyondaki sahneler kendi adlarıyla otomatik görünür. Oyun listesi YASB GameDock verisini kullanır. Kendi oyununu normal kısayol olarak da ekleyebilirsin. Donanım sensörleri ve Game Garaj özellikleri her bilgisayarda mevcut olmayabilir. Ayrıntılar için [Windows kılavuzuna](Windows/README.md) bak.
 
 ## Erişimi koru
 

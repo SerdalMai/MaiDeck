@@ -149,7 +149,8 @@ class ObsController:
         return microphone, camera
 
     def run(self, action="status"):
-        if not isinstance(action, str) or (action not in SCENES and action not in CONTROL_ACTIONS):
+        select = isinstance(action, str) and action.startswith("scene:")
+        if not select and (not isinstance(action, str) or (action not in SCENES and action not in CONTROL_ACTIONS)):
             raise ValueError("Geçersiz OBS komutu.")
         with self.lock:
             connection = None
@@ -160,6 +161,10 @@ class ObsController:
                 obs = ObsWire(connection, password)
                 scenes = obs.request("GetSceneList")
                 scene_names = self._scene_names(scenes)
+                items = sorted(scenes.get("scenes", []), key=lambda item: item.get("sceneIndex", 0), reverse=True)
+                scene_list = [item["sceneName"] for item in items if item.get("sceneName")]
+                if select and action[6:] not in scene_list:
+                    raise ObsError("Sahne artık yok. OBS listesini yenile.")
                 active_scene = scenes.get("currentProgramSceneName") or ""
                 stream = obs.request("GetStreamStatus")
                 record = obs.request("GetRecordStatus")
@@ -173,8 +178,8 @@ class ObsController:
                         mic_muted = bool(obs.request("GetInputMute", {"inputName": microphone}).get("inputMuted"))
                 camera_on = bool(camera["sceneItemEnabled"]) if camera is not None else None
                 message = ""
-                if action in SCENES:
-                    active_scene = scene_names[action]
+                if select or action in SCENES:
+                    active_scene = action[6:] if select else scene_names[action]
                     if not active_scene:
                         raise ObsError(f"OBS’de “{SCENES[action][0]}” sahnesi bulunamadı. Sahne koleksiyonunu kontrol et.")
                     obs.request("SetCurrentProgramScene", {"sceneName": active_scene})
@@ -226,7 +231,7 @@ class ObsController:
                         raise ObsError("Kesit kaydetmek için OBS’de Tekrar Arabelleği’ni başlat.")
                     obs.request("SaveReplayBuffer")
                     message = "Kesiti kaydetme komutu gönderildi."
-                return {"scene": active_scene, "scenes": scene_names, "live": bool(stream.get("outputActive")),
+                return {"scene": active_scene, "scenes": scene_names, "sceneList": scene_list, "live": bool(stream.get("outputActive")),
                         "reconnecting": bool(stream.get("outputReconnecting")), "micMuted": mic_muted,
                         "cameraOn": camera_on, "recording": bool(record.get("outputActive")),
                         "replayReady": replay, "message": message}
